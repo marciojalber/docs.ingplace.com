@@ -1,0 +1,577 @@
+---
+interface Props {
+  source: string;
+  label?: string;
+  maxWidth?: string;
+}
+
+const {
+  source,
+  label = "Interactive wireframe",
+  maxWidth = "100%",
+} = Astro.props;
+
+const appName = "Verbo Connect";
+const processedSource = source.replaceAll("{{APP_NAME}}", appName);
+const id = `grafiq-${Math.random().toString(36).slice(2)}`;
+---
+
+<div class="grafiq-container">
+  <canvas
+    id={id}
+    data-source={processedSource}
+    data-max-width={maxWidth}
+    aria-label={label}
+  ></canvas>
+</div>
+
+<script>
+  import {
+    render,
+    InteractionStore,
+    getComponent,
+    register,
+  } from "@grafiq/core";
+
+  import type { HitRegion, Component } from "@grafiq/core";
+
+  // --------------------------------------------------
+  // Button-specific hit regions
+  // --------------------------------------------------
+
+  const buttonHitRegions = new WeakSet<HitRegion>();
+  let buttonComponentInstalled = false;
+
+  const inputHitRegions = new WeakSet<HitRegion>();
+  const linkHitRegions = new WeakSet<HitRegion>();
+
+  let cursorComponentsInstalled = false;
+
+  function installCursorComponents() {
+    if (cursorComponentsInstalled) return;
+
+    // Input
+    const originalInput = getComponent("input");
+
+    if (originalInput) {
+      const wrappedInput: Component = {
+        ...originalInput,
+
+        draw(node, box, ctx) {
+          originalInput.draw(node, box, ctx);
+
+          const hit: HitRegion = {
+            box,
+            z: 10,
+            cursor: "text",
+            onClick: () => {},
+          };
+
+          ctx.frame.addHit(hit);
+          inputHitRegions.add(hit);
+        },
+      };
+
+      register("input", wrappedInput);
+    }
+
+    // Link
+    const originalLink = getComponent("link");
+
+    if (originalLink) {
+      const wrappedLink: Component = {
+        ...originalLink,
+
+        draw(node, box, ctx) {
+          originalLink.draw(node, box, ctx);
+
+          const hit: HitRegion = {
+            box,
+            z: 10,
+            cursor: "pointer",
+            onClick: () => {},
+          };
+
+          ctx.frame.addHit(hit);
+          linkHitRegions.add(hit);
+        },
+      };
+
+      register("link", wrappedLink);
+    }
+
+    cursorComponentsInstalled = true;
+  }
+
+  function installButtonHitRegion() {
+    if (buttonComponentInstalled) return;
+
+    const originalButton = getComponent("button");
+
+    if (!originalButton) {
+      console.error("Grafiq button component was not found.");
+      return;
+    }
+
+    const wrappedButton: Component = {
+      ...originalButton,
+
+      draw(node, box, ctx) {
+        // Preserve Grafiq's original button drawing.
+        originalButton.draw(node, box, ctx);
+
+        // Register a separate hit region for ripple.
+        const hit: HitRegion = {
+          box,
+          z: 10,
+          cursor: "pointer",
+          onClick: () => {},
+        };
+
+        ctx.frame.addHit(hit);
+        buttonHitRegions.add(hit);
+      },
+    };
+
+    register("button", wrappedButton);
+    buttonComponentInstalled = true;
+  }
+
+  // --------------------------------------------------
+  // Theme
+  // --------------------------------------------------
+
+  function getTheme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+
+    if (dark) {
+      return {
+        ink: "#e6edf3",
+        inkLight: "#8b949e",
+        fill: "#21262d",
+        accent: "#58a6ff",
+        accentFill: "#1f6feb",
+        paper: "#0d1117",
+        font: "Arial",
+        fontSize: 14,
+        headingSize: 18,
+        roughness: 0,
+        bowing: 0,
+        seed: 1,
+      };
+    }
+
+    return {
+      ink: "#24292f",
+      inkLight: "#6e7781",
+      fill: "#f6f8fa",
+      accent: "#0969da",
+      accentFill: "#ddf4ff",
+      paper: "#ffffff",
+      font: "Arial",
+      fontSize: 14,
+      headingSize: 18,
+      roughness: 0,
+      bowing: 0,
+      seed: 1,
+    };
+  }
+
+  // --------------------------------------------------
+  // Initialization
+  // --------------------------------------------------
+
+  function initialize(canvas: HTMLCanvasElement) {
+    const source = canvas.dataset.source ?? "";
+    const rawMaxWidth = canvas.dataset.maxWidth ?? "1000";
+
+    const parsedWidth = Number.parseFloat(rawMaxWidth);
+
+    const maxWidth = rawMaxWidth.trim().endsWith("%")
+      ? 1000
+      : Number.isFinite(parsedWidth)
+        ? parsedWidth
+        : 1000;
+
+    const store = new InteractionStore();
+
+    let frame: ReturnType<typeof render>["frame"];
+
+    let logicalWidth = 0;
+    let logicalHeight = 0;
+
+    let hover: { x: number; y: number } | undefined;
+    let hoveredHit: HitRegion | undefined;
+
+    let pressedHit: HitRegion | undefined;
+    let pressedIsButton = false;
+
+    let ripple:
+      | {
+          hit: HitRegion;
+          x: number;
+          y: number;
+          started: number;
+        }
+      | undefined;
+
+    let animationId = 0;
+    let focusedInputBox:
+      { x: number; y: number; w: number; h: number } | undefined;
+
+    // ------------------------------------------------
+    // Coordinates
+    // ------------------------------------------------
+
+    function coordinates(event: PointerEvent | WheelEvent) {
+      const rect = canvas.getBoundingClientRect();
+
+      return {
+        x: (event.clientX - rect.left) * (logicalWidth / rect.width),
+
+        y: (event.clientY - rect.top) * (logicalHeight / rect.height),
+      };
+    }
+
+    // ------------------------------------------------
+    // Rendering
+    // ------------------------------------------------
+
+    function redraw() {
+      const result = render(canvas, source, {
+        store,
+        maxWidth,
+        theme: getTheme(),
+        hover,
+      });
+
+      frame = result.frame;
+      logicalWidth = result.width;
+      logicalHeight = result.height;
+
+      hoveredHit = hover ? frame.hitTest(hover.x, hover.y) : undefined;
+
+      drawFeedback();
+    }
+
+    // ------------------------------------------------
+    // Visual feedback
+    // ------------------------------------------------
+
+    function drawFeedback() {
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx || !logicalWidth || !logicalHeight) return;
+
+      const scaleX = canvas.width / logicalWidth;
+      const scaleY = canvas.height / logicalHeight;
+
+      ctx.save();
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+
+      // Hover feedback for interactive elements.
+      if (hoveredHit) {
+        const b = hoveredHit.box;
+
+        ctx.save();
+
+        ctx.fillStyle = "rgba(80, 150, 255, 0.10)";
+        ctx.strokeStyle = "rgba(80, 150, 255, 0.35)";
+        ctx.lineWidth = 1;
+
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+        // Blinking caret for focused inputs.
+        if (focusedInputBox) {
+          const elapsed = performance.now();
+
+          const visible = Math.floor(elapsed / 530) % 2 === 0;
+
+          if (visible) {
+            const b = focusedInputBox;
+
+            ctx.save();
+
+            ctx.fillStyle = getTheme().accent;
+
+            const caretHeight = Math.min(18, b.h - 12);
+
+            ctx.fillRect(
+              b.x + 9,
+              b.y + (b.h - caretHeight) / 2,
+              1.5,
+              caretHeight,
+            );
+
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // Pressed feedback.
+      if (pressedHit) {
+        const b = pressedHit.box;
+
+        ctx.save();
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        ctx.restore();
+      }
+
+      // Ripple: exclusively on buttons.
+      if (ripple) {
+        const { hit, x, y, started } = ripple;
+        const b = hit.box;
+
+        const elapsed = performance.now() - started;
+        const progress = Math.min(elapsed / 350, 1);
+
+        const radius = Math.hypot(b.w, b.h) * progress;
+
+        ctx.save();
+
+        // Clip ripple to button bounds.
+        ctx.beginPath();
+        ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.08 * (1 - progress)})`;
+
+        ctx.fill();
+
+        ctx.restore();
+        if (progress >= 1) {
+          ripple = undefined;
+
+          // Restore the original canvas rendering.
+          redraw();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // ------------------------------------------------
+    // Hit comparison
+    // ------------------------------------------------
+
+    function sameHit(a: HitRegion, b: HitRegion) {
+      return (
+        a.box.x === b.box.x &&
+        a.box.y === b.box.y &&
+        a.box.w === b.box.w &&
+        a.box.h === b.box.h &&
+        Boolean(a.onClick) &&
+        Boolean(b.onClick)
+      );
+    }
+
+    // ------------------------------------------------
+    // Ripple animation
+    // ------------------------------------------------
+
+    function animateRipple() {
+      cancelAnimationFrame(animationId);
+
+      function animate() {
+        drawFeedback();
+
+        if (ripple || focusedInputBox) {
+          animationId = requestAnimationFrame(animate);
+        }
+      }
+
+      animationId = requestAnimationFrame(animate);
+    }
+
+    // ------------------------------------------------
+    // Initial render and component registration
+    // ------------------------------------------------
+
+    // First render initializes Grafiq's built-in components.
+    render(canvas, source, {
+      store,
+      maxWidth,
+      theme: getTheme(),
+    });
+
+    // Extend the initialized button component.
+    installButtonHitRegion();
+    installCursorComponents();
+
+    // Render again with the extended component.
+    redraw();
+
+    // ------------------------------------------------
+    // Pointer movement / hover
+    // ------------------------------------------------
+
+    canvas.addEventListener("pointermove", (event) => {
+      hover = coordinates(event);
+
+      redraw();
+
+      canvas.style.cursor = hoveredHit?.cursor ?? "default";
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      hover = undefined;
+      hoveredHit = undefined;
+
+      canvas.style.cursor = "default";
+
+      redraw();
+    });
+
+    // ------------------------------------------------
+    // Pointer down
+    // ------------------------------------------------
+
+    canvas.addEventListener("pointerdown", (event) => {
+      const point = coordinates(event);
+      const hit = frame.hitTest(point.x, point.y);
+
+      // Focus only input components.
+      focusedInputBox =
+        hit && inputHitRegions.has(hit) ? { ...hit.box } : undefined;
+
+      if (!hit?.onClick) {
+        redraw();
+        return;
+      }
+
+      pressedHit = hit;
+      pressedIsButton = buttonHitRegions.has(hit);
+
+      ripple = undefined;
+
+      canvas.setPointerCapture(event.pointerId);
+
+      redraw();
+
+      if (!focusedInputBox && pressedIsButton) {
+        animateRipple();
+      }
+    });
+
+    // ------------------------------------------------
+    // Pointer up / click
+    // ------------------------------------------------
+
+    canvas.addEventListener("pointerup", (event) => {
+      if (!pressedHit) return;
+
+      const point = coordinates(event);
+      const releasedHit = frame.hitTest(point.x, point.y);
+
+      const clicked = releasedHit && sameHit(pressedHit, releasedHit);
+
+      const shouldRipple =
+        Boolean(clicked) &&
+        pressedIsButton &&
+        Boolean(releasedHit && buttonHitRegions.has(releasedHit));
+
+      pressedHit = undefined;
+      pressedIsButton = false;
+
+      if (clicked && releasedHit) {
+        if (shouldRipple) {
+          ripple = {
+            hit: releasedHit,
+            x: point.x,
+            y: point.y,
+            started: performance.now(),
+          };
+        }
+
+        // Preserve native Grafiq interactions.
+        releasedHit.onClick?.();
+      }
+
+      redraw();
+
+      if (ripple) {
+        animateRipple();
+      }
+    });
+
+    // ------------------------------------------------
+    // Cancel pointer interaction
+    // ------------------------------------------------
+
+    canvas.addEventListener("pointercancel", () => {
+      pressedHit = undefined;
+      pressedIsButton = false;
+      ripple = undefined;
+
+      cancelAnimationFrame(animationId);
+
+      redraw();
+    });
+
+    // ------------------------------------------------
+    // Wheel / scrolling
+    // ------------------------------------------------
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        const point = coordinates(event);
+        const target = frame.wheelTarget(point.x, point.y);
+
+        if (!target?.onWheel) return;
+
+        event.preventDefault();
+
+        target.onWheel(event.deltaX, event.deltaY);
+
+        redraw();
+      },
+      { passive: false },
+    );
+
+    // ------------------------------------------------
+    // Light / dark theme changes
+    // ------------------------------------------------
+
+    const themeObserver = new MutationObserver(() => {
+      redraw();
+    });
+
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class"],
+    });
+  }
+
+  // --------------------------------------------------
+  // Initialize all Grafiq canvases
+  // --------------------------------------------------
+
+  document
+    .querySelectorAll<HTMLCanvasElement>("canvas[data-source]")
+    .forEach(initialize);
+</script>
+
+<style>
+  .grafiq-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .grafiq-container canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    touch-action: pan-y;
+    cursor: default;
+  }
+</style>

@@ -1,0 +1,7 @@
+screen "Login" size=380x520
+
+  col pad=24 gap=16
+    heading "{{APP_NAME}}"
+    text "O que você precisa?" muted
+
+    select "Informe o assunto" options="Problemas na autenticação, Como autlizar meus dados, Outros..."

@@ -1,0 +1,19 @@
+screen "Login" size=380x520
+
+  col pad=24 gap=16
+    heading "{{APP_NAME}}"
+    text "Autenticar" muted
+
+    input "E-mail"
+    input "Password" type=password
+
+    row gap=8
+      checkbox "Lembrar" checked
+      spacer
+      link "Esqueci minha senha"
+
+    button "Entrar" primary
+
+    divider "ou"
+
+    button "Usar Gmail"

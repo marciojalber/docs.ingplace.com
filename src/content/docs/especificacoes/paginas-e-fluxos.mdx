@@ -1,0 +1,116 @@
+---
+title: Páginas e fluxos
+description: Lista de páginas e fluxos operacionais organizadas por contexto
+---
+
+import Grafiq from "../../../components/Grafiq.astro";
+import appLogin from "../../../wireframes/app-login.grafiq?raw";
+import appErro from "../../../wireframes/app-erro.grafiq?raw";
+import appAjuda from "../../../wireframes/app-ajuda.grafiq?raw";
+
+## Páginas
+
+<br />
+
+### USUÁRIO
+
+| ROTA              | DESCRIÇÃO                                                   |
+| ----------------- | ----------------------------------------------------------- |
+| usuario/registrar | Tela para solicitação de cadastro como usuário              |
+| usuario/confirmar | Tela de confirmação do cadastro                             |
+| usuario/atualizar | Tela para usuário atualizar dados pessoais e preferências\* |
+
+<small>
+  **Preferências:** melhor horário para receber notificações de novos membros
+</small>
+
+### APP
+
+| ROTA      | DESCRIÇÃO                                     |
+| --------- | --------------------------------------------- |
+| app/login | Tela de autenticação no sistema               |
+| app/erro  | Tela de página não encontrada                 |
+| app/ajuda | Tela para buscar ajuda de como usar o sistema |
+
+#### app/login
+
+<Grafiq source={appLogin} label="/app/login" />
+
+#### app/erro
+
+<Grafiq source={appErro} label="/*" />
+
+#### app/ajuda
+
+<Grafiq source={appAjuda} label="/app/ajuda" />
+
+### IGREJA
+
+| ROTA                    | DESCRIÇÃO                                                        |
+| ----------------------- | ---------------------------------------------------------------- |
+| igreja/detalhar         | Tela de descrição operacional da igreja                          |
+| igreja/listar           | Tela para listar as igrejas que gerencio/participo               |
+| igreja/editar           | Tela para cadastrar, editar ou excluir o registro de uma igreja  |
+| igreja/convites         | Tela para gerenciar convite para usuários participarem da igreja |
+| igreja/concluir-convite | Tela para aceitar/rejeitar convite da igreja                     |
+
+### GC
+
+| ROTA                | DESCRIÇÃO                                                    |
+| ------------------- | ------------------------------------------------------------ |
+| gc/listar           | Tela para listar os GCs que gerencio/participo               |
+| gc/editar           | Tela para cadastrar, editar, excluir GC e indicar líderes    |
+| gc/convites         | Tela para gerenciar convite para usuários participarem do GC |
+| gc/concluir-convite | Tela para aceitar/rejeitar convite de GC                     |
+| gc/quero-participar | Tela para o visitante solicitar entrada em GC\*              |
+| gc/acompanhar       | Tela para Gestor de GCs ou o líder acompanhar o visitante    |
+| gc/configurar       | Tela para configurar escalas e reuniões regulares\*\*        |
+| gc/reunioes         | Tela para gerenciar reuniões agendadas\*\*\*                 |
+| gc/marcar-presenca  | Tela para membro indicar que compareceu na reunião           |
+
+<small>
+  \* Tela acessível via QR Code onde visitantes preenchem formulário solicitando
+  participação em GC e (opcionalmente) podem pesquisar GC por localização
+  geográfica, perfil social (jovens, adolescentes, adultos, empresários, etc).
+</small>
+
+<small>
+  \*\* Tela para configurar dias/horários das reuniões, endereço das próximas
+  reuniões e nome do anfitrião, bem como designar líder substituto.
+</small>
+
+<small>
+  \*\*\* Tela para gerenciar alterar endereço de reunião agendada, fazer upload
+  de fotos ou vídeos, marcar reunião como realizada e outras ações.
+</small>
+
+<br />
+<br />
+<hr />
+
+## Fluxos
+
+<br />
+
+### Fluxo de entrada dos GCs
+
+- Visitante lê QR Code, é direcionado para a página `https://APP/gc/quero-participar/` e preenche os dados (nome, sexo, endereço, etc) e interesses (se prefere GC perto de casa ou mais alinhado a seu perfil)
+- Cadastro é enviado para Gestor de GCs e para líder do GC, que podem acompanhar os visitantes pelo link `https://APP/gc/acompanhar/`. Os status do pedido são:
+  - Solicitado
+  - Designado
+  - Contato realizado
+  - Convidado desistiu
+  - Convidado recebido
+
+- Na tela de acompanhamento do Gestor de GCs deverá poder visualizar as seguintes informações do visitante na jornada do cristão:
+  - \_\_\_\_\_\_\_\_\_ Nome do discipulador
+  - [ ] Foi enviado vídeo de boas-vindas para o solicitante?
+  - [ ] Precisa de ajuda da ação social?
+  - [ ] Foi inscrito no programa de cestas básicas?
+  - [ ] Fez curso de recepção para novos membros?
+  - [ ] É batizado nas águas?
+  - [ ] Concluiu o ano 1 do Rhema?
+  - [ ] Concluiu o ano 2 do Rhema?
+
+- Se a pessoa não indicou GC específico que quer participar, Gestor de GCs deve decidir o GC e encaminhar o cadastro para um líder de GC clicando no botão <button>Designar GC</button>.
+- Quando o líder de GC fizer o primeiro contato, deve informar na plataforma

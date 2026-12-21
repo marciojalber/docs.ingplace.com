@@ -1,26 +1,43 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import mermaid from 'astro-mermaid';
+import plantuml from 'astro-plantuml';
 
-// https://astro.build/config
+import node from '@astrojs/node';
+
 export default defineConfig({
-	integrations: [
-		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
-			sidebar: [
-				{
-					label: 'Guides',
-					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
-					],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
-			],
-		}),
+  // output: 'server',
+  integrations: [
+    mermaid({
+      autoTheme: true,
+      }),
+
+    plantuml(),
+    starlight({
+      // prerende: false,
+      title: 'IngPlace Docs',
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/marciojalber/docs.ingplace.com' }],
+      sidebar: [
+        {
+          label: 'Guias',
+          items: [
+            // Each item here is one entry in the navigation menu.
+            { label: 'Example Guide', slug: 'guias/exemplos' },
+          ],
+        },
+        {
+          label: 'Especificações',
+          items: [{ autogenerate: { directory: 'especificacoes' } }],
+        },
+        {
+          label: 'Anexos',
+          items: [{ autogenerate: { directory: 'anexos' } }],
+        },
+      ],
+    }),
 	],
+
+  adapter: node({
+    mode: 'standalone',
+  }),
 });
