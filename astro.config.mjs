@@ -19,10 +19,11 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/marciojalber/docs.ingplace.com' }],
       sidebar: [
         {
-          label: 'Guias',
+          label: 'Início',
           items: [
             // Each item here is one entry in the navigation menu.
-            { label: 'Example Guide', slug: 'guias/exemplos' },
+            { label: 'Introdução', slug: 'inicio/introducao' },
+            { label: 'Roadmap', slug: 'inicio/roadmap' },
           ],
         },
         {
