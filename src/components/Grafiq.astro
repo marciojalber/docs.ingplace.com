@@ -34,6 +34,8 @@ const id = `grafiq-${Math.random().toString(36).slice(2)}`;
   } from "@grafiq/core";
 
   import type { HitRegion, Component } from "@grafiq/core";
+  import { mapComponent } from "../lib/grafiq/map";
+  import { qrcodeComponent } from "../lib/grafiq/qrcode";
 
   // --------------------------------------------------
   // Button-specific hit regions
@@ -46,6 +48,17 @@ const id = `grafiq-${Math.random().toString(36).slice(2)}`;
   const linkHitRegions = new WeakSet<HitRegion>();
 
   let cursorComponentsInstalled = false;
+
+  let mapComponentInstalled = false;
+
+  function installMapComponent() {
+    if (mapComponentInstalled) return;
+
+    register("map", mapComponent);
+    mapComponentInstalled = true;
+  }
+
+  register("qrcode", qrcodeComponent);
 
   function installCursorComponents() {
     if (cursorComponentsInstalled) return;
@@ -404,6 +417,7 @@ const id = `grafiq-${Math.random().toString(36).slice(2)}`;
     });
 
     // Extend the initialized button component.
+    installMapComponent();
     installButtonHitRegion();
     installCursorComponents();
 
@@ -568,6 +582,7 @@ const id = `grafiq-${Math.random().toString(36).slice(2)}`;
   }
 
   .grafiq-container canvas {
+    margin: 0 auto;
     display: block;
     max-width: 100%;
     height: auto;

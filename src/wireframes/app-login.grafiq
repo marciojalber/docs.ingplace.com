@@ -1,8 +1,7 @@
-screen "Login" size=380x520
+screen "{{APP_NAME}} | Login" size=380xauto
 
   col pad=24 gap=16
-    heading "{{APP_NAME}}"
-    text "Autenticar" muted
+    heading "Autenticar"
 
     input "E-mail"
     input "Password" type=password

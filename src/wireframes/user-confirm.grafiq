@@ -1,0 +1,7 @@
+screen "{{APP_NAME}} | Cadastro confirmado" size=380xauto
+
+  col pad=24 gap=16
+    heading "Cadastro confirmado"
+    text "Meus parabéns! Seu cadastro foi confirmado." muted
+    button "Ir para a tela inicial" primary
+  

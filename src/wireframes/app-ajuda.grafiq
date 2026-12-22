@@ -1,7 +1,8 @@
-screen "Login" size=380x520
+screen "{{APP_NAME}} | Ajuda" size=380xauto
 
   col pad=24 gap=16
-    heading "{{APP_NAME}}"
-    text "O que você precisa?" muted
+    heading "O que você precisa?"
+    text "Escolha um tema e clique em Pesquisar" muted
 
     select "Informe o assunto" options="Problemas na autenticação, Como autlizar meus dados, Outros..."
+    button "Pesquisar" primary

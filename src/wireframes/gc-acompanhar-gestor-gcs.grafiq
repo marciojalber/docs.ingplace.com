@@ -1,0 +1,47 @@
+screen "{{APP_NAME}} | Acompanhar - Gestor GCs" size=380xauto
+
+  col pad=24 gap=16
+    heading "Acompanhar visitante"
+    text "Visão Gestor de GCs"
+    divider
+
+    row gap=16
+      text "NOME     " muted
+      text "Fulano de tal"
+
+    row gap=16
+      text "SEXO      " muted
+      text "Masculino"
+      text "EST. CIV. " muted
+      text "Casado(a)"
+
+    row gap=16
+      text "DT.NASC." muted
+      text "00/00/0000"
+      text "FONE" muted
+      text "(71) 00000-0000"
+    
+    text "ENDEREÇO" muted
+    text "Rua XYZ, 99. Centro"
+
+    map
+
+    text "Líder"
+    select "-- Selecione -- " options="Antônio e Maria - GC Salvação (Pituba), José e Rosa - GC Águias (Federação)"
+
+    text "Envio do vídeo de boas-vindas"
+    row gap=16
+      input "00/00/0000"
+      button "hoje"
+
+    checkbox "Precisa de ajuda da ação social?"
+    checkbox "Foi inscrito no programa de cestas básicas?"
+    checkbox "Fez curso de recepção para novos membros?"
+
+    divider
+    text "Situação atual"
+    radio "Acompanhando"
+    radio "Firmado"
+    radio "Não permaneceu"
+
+    button "Salvar" primary

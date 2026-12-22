@@ -1,7 +1,7 @@
-screen "Login" size=380x520
+screen "{{APP_NAME}} | Página não encontrada" size=380xauto
 
   col pad=24 gap=16
-    heading "{{APP_NAME}}"
+    heading "Ops!"
     text "Página não encontrada" muted
 
     button "Ir para página inicial"

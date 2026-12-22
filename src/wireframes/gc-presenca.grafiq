@@ -1,0 +1,21 @@
+screen "{{APP_NAME}} | Marcar presenca" size=380xauto
+
+  col pad=24 gap=16
+    heading "Marcar presenca"
+    text "Por favor, os dados da reunião em que você compareceu" muted
+  
+    row gap=16
+      text "Local    "
+      input "GC Ásas da Alvorada"
+
+    row gap=16
+      text "Quando"
+      input "09/01/2027, sábado, às 20h"
+
+    row gap=16
+      text "Anfitrião"
+      input "Marcus Vinícius"
+
+    spacer
+    spacer
+    button "Confirmar" primary

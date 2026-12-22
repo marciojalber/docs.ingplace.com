@@ -5,17 +5,17 @@ description: Lista de bancos-de-dados
 
 ## POSTGRES
 
-### Descrição das tabelas
+<br />
 
-| TABELA         | DESCRIÇÃO                       |
-| -------------- | ------------------------------- |
-| user           | Usuários                        |
-| role           | Perfis de usuário               |
-| syskey         | Permissões do sistema           |
-| role_syskey    | Permissões associadas a perfis  |
-| user_role      | Perfis atribuídos a usuários    |
-| gc             | Lista de GCs                    |
-| gc_meet_config | Configuração das reuniões de GC |
+### Tabelas de usuário - descrição
+
+| TABELA      | DESCRIÇÃO                      |
+| ----------- | ------------------------------ |
+| user        | Usuários                       |
+| role        | Perfis de usuário              |
+| syskey      | Permissões do sistema          |
+| role_syskey | Permissões associadas a perfis |
+| user_role   | Perfis atribuídos a usuários   |
 
 <!-- | user_invite | Convite para cadastro como usuário do sistema |
 | user_log | |
@@ -28,7 +28,7 @@ description: Lista de bancos-de-dados
 | gc_seeker | |
 | gc_seek_state | | -->
 
-### Mapa das tabelas de usuário
+### Tabelas de usuário - mapa relacional
 
 ```mermaid
 erDiagram
@@ -71,58 +71,61 @@ erDiagram
     syskey ||--o{role_syskey : "assigned to roles"
 ```
 
-```plantuml
-@startuml
+<br />
+<hr />
 
-' Entities
-entity user {
-    * id : uuid <<PK>>
-    --
-    name : varchar
-    sex : sex
-    email : varchar <<UK>>
-    created_at : datetimetz
-}
+### Tabelas de GC - descrição
 
-entity role {
-    * id : int <<PK>>
-    --
-    name : varchar(50)
-    desc : varchar(255)
-    created_at : datetimetz
-    active : yes_no
-}
+| TABELA         | DESCRIÇÃO                |
+| -------------- | ------------------------ |
+| gc             | Lista de GCs             |
+| gc_member      | Membros de um GC         |
+| gc_meeting     | Reuniões realizadas      |
+| gc_meet_person | Membros que compareceram |
 
-entity role_syskey {
-    * role_id : int <<PK, FK>>
-    * syskey_id : int <<PK, FK>>
-}
-
-entity user_role {
-    * user_id : uuid <<PK, FK>>
-    * role_id : int <<PK, FK>>
-    --
-    expire_data : datetimetz
-}
-
-' Relationships
-user ||--o{ user_role : has roles
-role ||--o{ user_role : assigned to users
-
-role ||--o{ role_syskey : has syskeys
-syskey ||--o{ role_syskey : assigned to roles
-
-@enduml
-```
-
-### Mapa das tabelas de GC
+### Tabelas de GC - mapa relacional
 
 ```mermaid
 erDiagram
+    user {
+        id int PK
+    }
+
     gc {
         id int PK
         name varchar(50)
         meet_frequency enum  "weekly, biweekly, monthly"
+        meet_weekday enum  "0, 1, 2, 3, 4, 5, 6"
+        meet_time time
         created_at datetimetz
     }
+
+    gc_member {
+        id int PK
+        user_id uuid FK
+        isLeader tinyint
+    }
+
+    gc_meeting {
+        id int PK
+        gc_id int FK
+        meeting_date date
+        meeting_time time
+        address varchar(255)
+    }
+
+    gc_meet_person {
+        id int PK
+        gc_id int FK
+        gc_meeting_id int FK
+        user_id uuid FK
+    }
+
+    user ||--o{gc_member : "assigned gc"
+    gc ||--o{gc_member : "has member"
+
+    gc ||--o{gc_meeting : "has gc_meeting"
+
+    gc_meeting ||--o{gc_meet_person : "has person"
+    user ||--o{gc_meet_person : "assigned to gc_meeting"
 ```

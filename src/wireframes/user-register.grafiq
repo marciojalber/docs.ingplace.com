@@ -1,0 +1,15 @@
+screen "{{APP_NAME}} | Fazer meu cadastro" size=380xauto
+
+  col pad=24 gap=16
+    heading "Fazer meu cadastro"
+
+    input "E-mail"
+    input "Telefone"
+    input "Nome"
+
+    row gap=16
+      text "Sexo"
+      radio "Masculino"
+      radio "Feminino"
+
+    button "Enviar" primary

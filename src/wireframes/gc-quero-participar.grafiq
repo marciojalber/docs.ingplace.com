@@ -1,0 +1,32 @@
+screen "{{APP_NAME}} | Quero Participar de um GC" size=380xauto
+
+  col pad=24 gap=16
+    heading "Quero participar de um GC"
+    text "Preencha o formulário abaixo e vamos encontrar o GC ideal para você." muted
+
+    input "Nome"
+
+    row gap=16
+      text "Sexo"
+      radio "Masculino"
+      radio "Feminino"
+    
+    text "Estado civil"
+    row gap=16
+      radio "Solteiro(a)"
+      radio "Casado(o)"
+      radio "União estável(o)"
+
+    row gap=16
+      radio "Divorciado(o)"
+      radio "Viúvo(a)"
+    
+    input "Data de nascimento" type=date
+    input "E-mail" type=email
+    input "Telefone" type=tel
+    divider
+    heading "Onde você mora?"
+    text "Informe seu endereço ou indique no mapa." muted
+    input "Endereço"
+    map
+    button "Enviar" primary

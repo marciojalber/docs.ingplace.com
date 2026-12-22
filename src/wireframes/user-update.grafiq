@@ -1,0 +1,27 @@
+screen "{{APP_NAME}} | Atualizar meus dados e preferências" size=380xauto
+
+  col pad=24 gap=16
+    heading "Atualizar meus dados e preferências"
+
+    input "E-mail"
+    input "Telefone"
+    input "Nome"
+
+    row gap=16
+      text "Sexo"
+      radio "Masculino"
+      radio "Feminino"
+
+    divider
+
+    text "Melhor horário pra receber notificações:"
+    text "Novos membros do GC, por exemplo" muted
+    row gap=12
+      checkbox "09h"
+      checkbox "12h"
+      checkbox "15h"
+      checkbox "18h"
+      checkbox "21h"
+
+    button "Enviar" primary
+  
